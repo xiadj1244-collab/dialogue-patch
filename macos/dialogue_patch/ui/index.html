@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="editor-key" content="__EDITOR_KEY__">
+<title>对白补丁 · macOS · Dialogue Patch</title>
+<link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/app.css">
+<script defer src="/app.js"></script>
+</head>
+<body class="starting">
+<header><div class="shell toolbar">
+  <div class="brand"><img src="/mark.svg" width="34" height="34" alt=""><b>对白补丁</b><span>Dialogue Patch</span></div>
+  <div class="local"><i></i>本机处理</div>
+  <button id="help" class="bare square" title="使用帮助" aria-label="使用帮助"><i data-icon="help"></i></button>
+  <button id="import"><i data-icon="folder"></i>导入素材</button>
+  <button id="export" class="primary" disabled><i data-icon="download"></i>导出<span id="amount"></span></button>
+</div></header>
+<div id="intro" class="shell">
+  <button id="empty" type="button">
+    <svg class="signal" viewBox="0 0 240 68" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="4" aria-hidden="true">
+      <path d="M4 32v4m8-8v12m8-18v24m8-30v36m8-29v22m8-16v10m8-15v20m8-26v32m8-22v12m8-9v6m88-8v10m8-14v18m8-31v44m8-36v28m8-18v8m8-15v22m8-28v34m8-28v22m8-16v10m8-6v2"/>
+      <rect x="84" y="2" width="72" height="64" rx="5" stroke-width="1.5" fill="currentColor" fill-opacity=".08"/>
+      <path d="M96 28v12m8-18v24m8-34v44m8-30v16m8-22v28m8-33v38m8-25v12"/>
+    </svg>
+    <strong>拖入视频或音频</strong>
+    <span id="introHint">框选台词，输入新词，用原来的声音试听。</span>
+    <span class="pick"><i data-icon="folder"></i>选择文件</span>
+  </button>
+  <div id="introStatus" role="status"></div>
+</div>
+<main class="shell" hidden>
+<div class="left">
+<section class="monitor">
+  <div class="row monitorHead"><i data-icon="film"></i><b class="el" id="filename">准备工作区</b><small id="example" hidden>示例</small><span class="fill"></span><span class="technical" id="spec"></span></div>
+  <div id="viewer">
+    <video id="player" playsinline preload="auto" aria-label="原片"></video>
+    <div id="audioOnly" hidden><i data-icon="wave"></i><span>音轨预览</span></div>
+    <div id="dropHint" hidden>松开以导入原片</div>
+  </div>
+  <div class="transport row">
+    <div class="clock"><strong id="time">00:00.00</strong><span id="length"></span></div>
+    <div class="row">
+      <button class="bare square" id="rewind" title="后退 1 秒" aria-label="后退 1 秒"><i data-icon="back"></i></button>
+      <button id="play" class="circle" title="播放 / 暂停（空格）" aria-label="播放或暂停"><i data-icon="play"></i></button>
+      <button class="bare square" id="forward" title="前进 1 秒" aria-label="前进 1 秒"><i data-icon="next"></i></button>
+    </div>
+    <div class="row right"><button class="bare" id="speed" title="切换播放速度">1.0×</button><button class="square bare" id="volume" title="静音" aria-label="切换静音"><i data-icon="sound"></i></button></div>
+  </div>
+</section>
+<section class="timeline">
+  <div class="row">
+    <h2><i data-icon="wave"></i>台词选区</h2>
+    <span id="duration"></span><span class="fill"></span>
+    <button class="bare square" id="minus" title="缩小波形" aria-label="缩小波形"><i data-icon="minus"></i></button>
+    <button class="bare square" id="plus" title="放大波形" aria-label="放大波形"><i data-icon="plus"></i></button>
+    <button class="bare square" id="fit" title="完整波形" aria-label="完整波形"><i data-icon="fit"></i></button>
+  </div>
+  <canvas id="wave" tabindex="0" aria-label="点击定位，拖动选取范围，或在下方输入秒数"></canvas>
+  <div class="row bounds">
+    <label><button class="mark" id="markIn" title="当前位置设为起点（I）">入点</button><input id="start" type="number" aria-label="开始秒数" min="0" step=".01" value="0"><span>s</span></label>
+    <span>—</span>
+    <label><button class="mark" id="markOut" title="当前位置设为终点（O）">出点</button><input id="end" type="number" aria-label="结束秒数" min="0" step=".01" value="0"><span>s</span></label>
+    <span class="fill"></span>
+    <button id="listen"><i data-icon="play"></i>播放选区</button>
+  </div>
+</section>
+</div>
+<aside>
+<section class="panel">
+ <div class="row"><h2>局部改配</h2><span class="fill"></span><button class="link" id="scan"><i data-icon="scan"></i>查找错读</button></div>
+ <div class="tabs"><button id="tabText" class="selected">原声改词</button><button id="tabFile">导入录音</button></div>
+ <p id="voiceUnavailable" hidden></p>
+ <div id="fromText">
+   <div class="row writeLabel"><label for="text">改成什么</label><span class="fill"></span><span id="rangeLabel"></span></div>
+   <textarea id="text" aria-label="正确台词" rows="3" maxlength="200" placeholder="只填选区要说的新词或新台词"></textarea>
+   <div id="voiceHint" class="row"><i data-icon="wave"></i><span id="ttsInfo"></span></div>
+ </div>
+ <div id="fromFile" hidden>
+   <button id="take" class="uploader"><i data-icon="mic"></i><span><b id="takeName" class="el">拖入替换录音</b><small id="takeSub">WAV、MP3、M4A 等 · 最长 45 秒</small></span><i data-icon="swap"></i></button>
+ </div>
+ <details id="advanced">
+  <summary><b>更多设置</b><span id="settingBrief"></span></summary>
+  <div id="speechSettings">
+   <div class="row field"><label for="lang">台词语言</label></div>
+   <select id="lang"><option value="zh">普通话</option><option value="en">英语</option><option value="it">意大利语</option></select>
+    <label class="contextSetting"><input type="checkbox" id="strictRange"> 仅用选区内的声音作参考</label>
+    <p>短词默认借用前后连贯的人声，不会改动选区外的音频。旁边有人接话时可勾选此项。</p>
+    <details id="manualRef">
+     <summary>手动校正原台词（可选）</summary>
+     <textarea id="original" rows="2" maxlength="200" placeholder="留空即可自动提取音色" aria-label="原声文本"></textarea>
+     <p>填入后只参考选区内的原声。更换选区会清空此处。</p>
+    </details>
+  </div>
+ <div class="row field"><label for="mode">背景处理</label><span class="fill"></span><button class="link subtle" id="ref"><i data-icon="download"></i>提取原声参考</button></div>
+ <select id="mode"><option value="replace">直接替换</option><option value="demucs">分离原人声，保留背景</option><option value="bed">使用独立背景轨</option></select>
+ <button id="bed" class="uploader" hidden><i data-icon="wave"></i><span id="bedName" class="el">导入与原片同步的背景轨</span></button>
+ <p id="modeInfo"></p>
+ <div class="row field"><label for="gain">配音增益</label><span class="fill"></span><button class="value" id="resetGain" title="恢复自动匹配音量">0.0 dB</button></div>
+ <input type="range" min="-12" max="12" step=".5" value="0" id="gain" aria-label="增益">
+ </details>
+ <button id="draft" class="primary wide"><i data-icon="wave"></i><span id="draftText">生成对比试听</span></button>
+ <p id="permission" hidden>首次点击即确认你有权使用这段素材中的声音。</p>
+ <div id="notice" role="status"></div>
+ <div id="comparison" hidden>
+   <div class="row"><button id="before"><i data-icon="play"></i>原声</button><button id="after"><i data-icon="play"></i>改配</button></div>
+   <p id="note"></p><button id="keep" class="wide"><i data-icon="check"></i>确认这处修改</button>
+ </div>
+</section>
+<section class="changes">
+ <div class="row"><h2>已确认修改</h2><span id="count">0</span></div>
+ <div id="list"></div>
+</section>
+</aside>
+</main>
+<footer class="shell"><span>macOS &nbsp; / &nbsp; v0.1.3</span><span><kbd>空格</kbd> 播放 &nbsp; <kbd>I</kbd> 入点 &nbsp; <kbd>O</kbd> 出点 &nbsp; <kbd>←</kbd> <kbd>→</kbd> 微调</span></footer>
+<input type="file" id="picker" hidden>
+<audio id="audition"></audio>
+<dialog id="modal">
+ <div class="row"><h2 id="title"></h2><span class="fill"></span><button id="close" class="square bare" aria-label="关闭"><i data-icon="cross"></i></button></div>
+ <div id="manual" hidden>
+  <p>拖入原片，在波形上拖选要换掉的字或整句。入点和出点也能直接输入秒数。给两端留一点空隙，单处可选 0.1 至 45 秒。</p>
+  <p>在「原声改词」里只填写替换内容，点击试听。也可导入自己的录音。确认对比试听后，继续选下一处，最后统一导出。修改不能重叠。</p>
+  <p>媒体只在本机处理。关闭服务或更换原片会清理当前项目，请及时下载成品。只使用有授权的素材。</p>
+  <p id="support"></p>
+  <button id="demo" class="wide">用提示音练习局部替换</button>
+ </div>
+ <div id="search" hidden>
+   <p>填写正确写法和可能被念成的字。识别结果只供定位，请回听确认。多音字和声调可能误判。</p>
+   <label>正确字词<input type="text" id="target" maxlength="16" placeholder="例如，北站"></label>
+   <label>疑似错读，可用逗号分隔<input type="text" id="aliases" placeholder="例如，南站、北山"></label>
+   <button id="runScan" class="primary wide">识别并定位</button>
+   <p id="scanInfo"></p><div id="rows"></div>
+ </div>
+ <div id="downloads" hidden>
+   <p id="report"></p>
+   <label for="exportName" class="row"><b>文件名</b><span class="fill"></span><span id="extHint"></span></label>
+   <input type="text" id="exportName" placeholder="输入成品名称" spellcheck="false" autocomplete="off" maxlength="210">
+   <div class="row saveHeader">
+     <b>保存到</b><span class="fill"></span>
+     <button class="link" id="useDownloads" hidden>改用浏览器下载</button>
+   </div>
+   <div class="row savePlace">
+     <i data-icon="folder"></i><span id="exportPath" dir="auto"></span>
+     <button id="chooseFolder">选择文件夹</button>
+   </div>
+   <button class="primary wide" id="saveBoth" hidden><i data-icon="download"></i>保存视频和 WAV 音轨</button>
+   <div class="saveOptions">
+     <a id="saveVideo" download class="button wide">保存视频</a>
+     <a id="saveWav" download class="button wide">保存 WAV 音轨</a>
+   </div>
+   <p id="saveResult" role="status" aria-live="polite"></p>
+   <p id="exportNote"></p>
+ </div>
+</dialog>
+</body></html>

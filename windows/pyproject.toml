@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dialogue-patch"
+version = "0.1.3"
+description = "Local ADR editor for replacing individual lines and stream-copying the picture"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["numpy>=1.23", "scipy>=1.9", "soundfile>=0.12"]
+keywords = ["audio", "video", "dubbing", "adr", "ffmpeg"]
+
+[project.optional-dependencies]
+asr = ["sherpa-onnx==2.0.4", "pypinyin==0.55.0"]
+
+[project.scripts]
+dialogue-patch = "dialogue_patch.__main__:main"
+
+[tool.setuptools]
+include-package-data = false
+packages = ["dialogue_patch"]
+
+[tool.setuptools.package-data]
+dialogue_patch = ["ui/*.css", "ui/*.html", "ui/*.js", "ui/*.svg"]
