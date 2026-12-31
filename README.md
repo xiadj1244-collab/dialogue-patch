@@ -1,6 +1,10 @@
 # 对白补丁 · Dialogue Patch
 
-在本机修正视频或音频中的一句台词。选中说错的片段，导入替换录音，试听并调整，再导出。视频画面直接复制，音轨重新编码，也可以单独导出 WAV。
+在本机修正视频或音频中的一句台词。选中说错的片段，导入替换录音，或配置本地语音模型后用原声改词，试听并调整，再导出。视频画面直接复制，音轨重新编码，也可以单独导出 WAV。
+
+[![对白补丁演示 · 更换音色、修正读音、原声改词](docs/demo-cover.jpg)](https://raw.githubusercontent.com/xiadj1244-collab/dialogue-patch/main/docs/dialogue-patch-demo.mp4)
+
+[▶ 观看完整演示（54 秒）](https://raw.githubusercontent.com/xiadj1244-collab/dialogue-patch/main/docs/dialogue-patch-demo.mp4) · 每项功能都能听到修改前后的对白对比。
 
 Local dialogue replacement for macOS and Windows. Select a line, replace it with a recording or optional local speech synthesis, preview the result and export without re-encoding the picture.
 
